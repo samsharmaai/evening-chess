@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="walnut">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Evening Chess — Two-Player Fullscreen Chess</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23221b16'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='40' fill='%23d49c54'%3E%E2%99%94%3C/text%3E%3C/svg%3E" />
+  <meta name="description" content="A warm, full-screen two-player chess board crafted for evening games together. Features full FIDE rules, tabletop mode, optional chess clocks, and move history." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Main Board Stage -->
+    <main class="stage" aria-label="Chessboard stage">
+      <!-- Floating quick toolbar shown when sidebar is collapsed or on mobile -->
+      <div class="stage-topbar">
+        <div class="mobile-brand">
+          <span class="brand-emblem" aria-hidden="true">♔</span>
+          <h1 class="brand-title-sm">Evening Chess</h1>
+        </div>
+        <div class="stage-quick-actions">
+          <button id="btn-focus-toggle" class="icon-btn" type="button" title="Toggle focus view (H)" aria-label="Toggle focus view">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
+          </button>
+          <button id="btn-fullscreen-top" class="icon-btn" type="button" title="Full Screen (F)" aria-label="Enter full screen">
+            <svg class="icon-enter-fs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+            <svg class="icon-exit-fs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>
+          </button>
+          <button id="btn-mobile-drawer" class="icon-btn mobile-only" type="button" title="Game Menu" aria-label="Open game menu">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Board Column (Top Player + Board + Bottom Player) -->
+      <div class="board-column">
+        <!-- Top Player Bar -->
+        <header id="player-bar-top" class="player-bar" data-slot="top">
+          <div class="player-identity">
+            <span class="turn-dot" aria-hidden="true"></span>
+            <span class="piece-badge" aria-hidden="true"></span>
+            <input type="text" class="player-name-input" maxlength="20" aria-label="Top player name" />
+            <span class="check-tag" hidden>Check</span>
+          </div>
+          <div class="player-meta">
+            <div class="captured-tray" aria-label="Captured pieces"></div>
+            <span class="material-diff" hidden></span>
+            <div class="clock-display" hidden>10:00</div>
+          </div>
+        </header>
+
+        <!-- Chessboard Frame -->
+        <div class="board-frame" id="board-frame">
+          <div id="chessboard" class="chessboard" role="grid" aria-label="Chessboard"></div>
+
+          <!-- Pawn Promotion Overlay -->
+          <div id="promotion-overlay" class="board-overlay" hidden>
+            <div class="promotion-dialog" role="dialog" aria-modal="true" aria-label="Choose promotion piece">
+              <p class="promotion-title">Promote Pawn</p>
+              <div id="promotion-choices" class="promotion-choices"></div>
+            </div>
+          </div>
+
+          <!-- Game Over Overlay -->
+          <div id="gameover-overlay" class="board-overlay" hidden>
+            <div class="gameover-dialog" role="dialog" aria-modal="true" aria-labelledby="gameover-heading">
+              <div id="gameover-crown" class="gameover-crown" aria-hidden="true">♔</div>
+              <h2 id="gameover-heading" class="gameover-heading">Checkmate!</h2>
+              <p id="gameover-subtitle" class="gameover-subtitle">White wins the game</p>
+              <div class="gameover-tally" id="gameover-tally"></div>
+              <div class="gameover-actions">
+                <button id="btn-rematch-swap" class="btn btn-primary" type="button">Play Again (Swap Sides)</button>
+                <button id="btn-rematch-same" class="btn btn-secondary" type="button">Rematch (Same Sides)</button>
+                <button id="btn-review-board" class="btn btn-ghost" type="button">Inspect Board</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Player Bar -->
+        <footer id="player-bar-bottom" class="player-bar" data-slot="bottom">
+          <div class="player-identity">
+            <span class="turn-dot" aria-hidden="true"></span>
+            <span class="piece-badge" aria-hidden="true"></span>
+            <input type="text" class="player-name-input" maxlength="20" aria-label="Bottom player name" />
+            <span class="check-tag" hidden>Check</span>
+          </div>
+          <div class="player-meta">
+            <div class="captured-tray" aria-label="Captured pieces"></div>
+            <span class="material-diff" hidden></span>
+            <div class="clock-display" hidden>10:00</div>
+          </div>
+        </footer>
+      </div>
+
+      <!-- Compact floating controls when in focus/fullscreen mode -->
+      <div id="focus-dock" class="focus-dock" aria-label="Quick board controls">
+        <button id="dock-undo" class="dock-btn" type="button" title="Undo move (Z)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+          <span>Undo</span>
+        </button>
+        <button id="dock-flip" class="dock-btn" type="button" title="Flip board (R)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>
+          <span>Flip</span>
+        </button>
+        <button id="dock-new" class="dock-btn" type="button" title="New game (N)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+          <span>New</span>
+        </button>
+        <button id="dock-panel" class="dock-btn" type="button" title="Show controls panel (H)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
+          <span>Panel</span>
+        </button>
+      </div>
+    </main>
+
+    <!-- Backdrop for mobile drawer -->
+    <div id="drawer-backdrop" class="drawer-backdrop" hidden></div>
+
+    <!-- Side Control Panel -->
+    <aside id="side-panel" class="side-panel" aria-label="Game controls and move history">
+      <div class="panel-header">
+        <div class="brand-lockup">
+          <span class="brand-emblem" aria-hidden="true">♔</span>
+          <div>
+            <h1 class="brand-title">Evening Chess</h1>
+            <p id="status-line" class="status-line">White to move</p>
+          </div>
+        </div>
+        <button id="btn-close-drawer" class="icon-btn mobile-only" type="button" aria-label="Close menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <!-- Primary Action Bar -->
+      <section class="panel-section">
+        <button id="btn-fullscreen" class="btn btn-primary btn-full" type="button">
+          <svg class="btn-icon icon-enter-fs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+          <svg class="btn-icon icon-exit-fs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>
+          <span id="btn-fullscreen-label">Full Screen</span>
+        </button>
+
+        <div class="action-grid">
+          <button id="btn-undo" class="btn btn-secondary" type="button" title="Take back last move (Z)">
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+            <span>Undo</span>
+          </button>
+          <button id="btn-flip" class="btn btn-secondary" type="button" title="Flip board orientation (R)">
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>
+            <span>Flip</span>
+          </button>
+          <button id="btn-new-game" class="btn btn-secondary" type="button" title="Start a fresh match (N)">
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+            <span>New</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Evening Scoreboard -->
+      <section class="panel-section">
+        <div class="section-header">
+          <span class="section-label">Evening Tally</span>
+          <button id="btn-reset-score" class="text-btn" type="button">Reset</button>
+        </div>
+        <div class="scoreboard">
+          <div class="score-cell">
+            <span id="score-white-name" class="score-name">White</span>
+            <span id="score-white-val" class="score-val">0</span>
+          </div>
+          <div class="score-cell score-cell-mid">
+            <span class="score-name">Draws</span>
+            <span id="score-draw-val" class="score-val">0</span>
+          </div>
+          <div class="score-cell">
+            <span id="score-black-name" class="score-name">Black</span>
+            <span id="score-black-val" class="score-val">0</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Move History -->
+      <section class="panel-section history-section">
+        <div class="section-header">
+          <span class="section-label">Moves</span>
+          <span id="move-count-badge" class="muted-meta">0 moves</span>
+        </div>
+        <div id="move-list" class="move-list" aria-live="polite">
+          <div class="move-list-empty">Tap or drag any White piece to begin.</div>
+        </div>
+      </section>
+
+      <!-- Play Settings -->
+      <section class="panel-section settings-section">
+        <div class="section-header">
+          <span class="section-label">Board &amp; Play</span>
+        </div>
+
+        <!-- Theme Swatches -->
+        <div class="setting-row">
+          <span class="setting-name">Board</span>
+          <div class="theme-swatches" role="radiogroup" aria-label="Board color theme">
+            <button class="swatch active" type="button" data-theme-choice="walnut" title="Walnut Wood" aria-label="Walnut Wood theme">
+              <span class="swatch-light" style="background:#ebd8b7"></span>
+              <span class="swatch-dark" style="background:#9d6b43"></span>
+            </button>
+            <button class="swatch" type="button" data-theme-choice="tournament" title="Tournament Green" aria-label="Tournament Green theme">
+              <span class="swatch-light" style="background:#eeeed2"></span>
+              <span class="swatch-dark" style="background:#6d9454"></span>
+            </button>
+            <button class="swatch" type="button" data-theme-choice="slate" title="Midnight Slate" aria-label="Midnight Slate theme">
+              <span class="swatch-light" style="background:#d9e0e8"></span>
+              <span class="swatch-dark" style="background:#566c84"></span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Clock Selector -->
+        <div class="setting-row">
+          <label class="setting-name" for="clock-select">Clock</label>
+          <select id="clock-select" class="select-input">
+            <option value="0">Untimed</option>
+            <option value="300">5 min</option>
+            <option value="600">10 min</option>
+            <option value="900">15 min</option>
+            <option value="1800">30 min</option>
+          </select>
+        </div>
+
+        <!-- Toggle Switches -->
+        <div class="toggles-grid">
+          <label class="toggle-item">
+            <span>Move Hints</span>
+            <input id="toggle-hints" type="checkbox" checked />
+            <span class="toggle-track"></span>
+          </label>
+          <label class="toggle-item" title="Rotate Black's pieces 180° for face-to-face tablet play">
+            <span>Face-to-Face</span>
+            <input id="toggle-tabletop" type="checkbox" />
+            <span class="toggle-track"></span>
+          </label>
+          <label class="toggle-item" title="Automatically flip board after each move">
+            <span>Auto-Flip</span>
+            <input id="toggle-autoflip" type="checkbox" />
+            <span class="toggle-track"></span>
+          </label>
+          <label class="toggle-item">
+            <span>Sound</span>
+            <input id="toggle-sound" type="checkbox" checked />
+            <span class="toggle-track"></span>
+          </label>
+        </div>
+
+        <div class="match-footer-actions">
+          <button id="btn-draw" class="btn btn-subtle" type="button">Agree Draw</button>
+          <button id="btn-resign" class="btn btn-subtle btn-danger-subtle" type="button">Resign</button>
+        </div>
+      </section>
+    </aside>
+  </div>
+
+  <!-- Drag Ghost Element -->
+  <div id="drag-ghost" class="drag-ghost" hidden aria-hidden="true"></div>
+
+  <!-- Confirmation Toast / Banner -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="chess-engine.js"></script>
+  <script src="pieces.js"></script>
+  <script src="sound.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
