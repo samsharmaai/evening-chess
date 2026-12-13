@@ -1,14 +1,14 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="walnut">
+<html lang="en" data-theme="duo">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Evening Chess — Two-Player Fullscreen Chess</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23221b16'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='40' fill='%23d49c54'%3E%E2%99%94%3C/text%3E%3C/svg%3E" />
-  <meta name="description" content="A warm, full-screen two-player chess board crafted for evening games together. Features full FIDE rules, tabletop mode, optional chess clocks, and move history." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23131f22'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='40' fill='%2358cc02'%3E%E2%99%94%3C/text%3E%3C/svg%3E" />
+  <meta name="description" content="A full-screen two-player chess board crafted for evening games together. Features full FIDE rules, tabletop mode, optional chess clocks, and move history." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -202,17 +202,17 @@
         <div class="setting-row">
           <span class="setting-name">Board</span>
           <div class="theme-swatches" role="radiogroup" aria-label="Board color theme">
-            <button class="swatch active" type="button" data-theme-choice="walnut" title="Walnut Wood" aria-label="Walnut Wood theme">
+            <button class="swatch active" type="button" data-theme-choice="duo" title="Dark Slate" aria-label="Dark Slate theme">
+              <span class="swatch-light" style="background:#23353b"></span>
+              <span class="swatch-dark" style="background:#131f24"></span>
+            </button>
+            <button class="swatch" type="button" data-theme-choice="walnut" title="Walnut Wood" aria-label="Walnut Wood theme">
               <span class="swatch-light" style="background:#ebd8b7"></span>
               <span class="swatch-dark" style="background:#9d6b43"></span>
             </button>
             <button class="swatch" type="button" data-theme-choice="tournament" title="Tournament Green" aria-label="Tournament Green theme">
               <span class="swatch-light" style="background:#eeeed2"></span>
               <span class="swatch-dark" style="background:#6d9454"></span>
-            </button>
-            <button class="swatch" type="button" data-theme-choice="slate" title="Midnight Slate" aria-label="Midnight Slate theme">
-              <span class="swatch-light" style="background:#d9e0e8"></span>
-              <span class="swatch-dark" style="background:#566c84"></span>
             </button>
           </div>
         </div>

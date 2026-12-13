@@ -7,7 +7,8 @@
 (function () {
   'use strict';
 
-  const STORAGE_KEY = 'evening_chess_state_v1';
+  const STORAGE_KEY = 'evening_chess_state_v2';
+  const LEGACY_STORAGE_KEY = 'evening_chess_state_v1';
 
   const engine = new ChessEngine();
   const sfx = new SoundFX();
@@ -15,7 +16,7 @@
   const state = {
     flipped: false,
     focusMode: false,
-    theme: 'walnut',
+    theme: 'duo',
     showHints: true,
     tabletop: false,
     autoFlip: false,
@@ -124,10 +125,15 @@
 
   function loadState() {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
+      let raw = localStorage.getItem(STORAGE_KEY);
+      let isLegacy = false;
+      if (!raw) {
+        raw = localStorage.getItem(LEGACY_STORAGE_KEY);
+        isLegacy = Boolean(raw);
+      }
       if (!raw) return;
       const data = JSON.parse(raw);
-      if (data.theme) state.theme = data.theme;
+      if (!isLegacy && data.theme) state.theme = data.theme;
       if (typeof data.showHints === 'boolean') state.showHints = data.showHints;
       if (typeof data.tabletop === 'boolean') state.tabletop = data.tabletop;
       if (typeof data.autoFlip === 'boolean') state.autoFlip = data.autoFlip;
