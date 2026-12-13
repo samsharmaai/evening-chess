@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <clipPath id="tile-clip">
+      <rect x="2" y="2" width="60" height="60" rx="14" ry="14"/>
+    </clipPath>
+  </defs>
+  <!-- 2x2 dark slate-teal checkerboard tile -->
+  <g clip-path="url(#tile-clip)">
+    <rect width="64" height="64" fill="#131f24"/>
+    <rect x="0" y="0" width="32" height="32" fill="#23353b"/>
+    <rect x="32" y="32" width="32" height="32" fill="#23353b"/>
+    <!-- Subtle vibrant green accent bar along bottom edge -->
+    <rect x="0" y="57" width="64" height="7" fill="#58cc02"/>
+  </g>
+  <!-- Crisp rounded tile border -->
+  <rect x="2" y="2" width="60" height="60" rx="14" ry="14" fill="none" stroke="#37464f" stroke-width="3"/>
+
+  <!-- Soft shadow beneath knight -->
+  <ellipse cx="33" cy="54" rx="15.5" ry="3.6" fill="#091013" opacity="0.5"/>
+
+  <!-- Chunky icy-white Knight matching the board pieces -->
+  <path d="M21.5 48 C19.5 43, 21.5 37.5, 26 34.5 C24 34, 20.5 35.5, 18 35.5 C14 35.5, 11.5 32.5, 11.5 28.5 C11.5 25.5, 13.5 23, 16 20.5 L22 14.5 L21.5 8.5 C21.5 6.8, 23.5 6.2, 25 7.2 L30 10.5 C34 9.2, 40.5 9.8, 44.5 14 C49 18.5, 50 26, 50 35.5 L50 46 C50 51.5, 43.5 54.5, 35 54.5 C26.5 54.5, 21.5 52, 21.5 48 Z" fill="#ccdbe6"/>
+  <!-- Bright white top highlight along ear, brow, snout, and mane -->
+  <path d="M13.3 27.8 C13.3 25.8, 15 23.8, 17.5 21.2 L23.7 15 L23.3 9.8 L29.3 13 C33.5 11.5, 40 12, 43.7 15.8 C39.5 13.8, 33 13.8, 29 15.5 L25 18.5 L18.5 24.8 C16.5 26.8, 15.3 28.8, 15.5 31 C14 30.5, 13.3 29.2, 13.3 27.8 Z" fill="#f5fbff"/>
+  <!-- Soft base & chin shadow -->
+  <path d="M21.5 48 C23 52, 28.5 54.5, 35 54.5 C43 54.5, 49 51.8, 49.8 46.5 C47.7 49.8, 42 51.6, 35 51.6 C28.5 51.6, 24 50, 21.5 48 Z" fill="#8ea7b9"/>
+  <path d="M25 34.2 C28 34, 31.5 35.5, 33.5 38 C30 37, 27 37.2, 24 39.2 C24 37, 24.5 35.5, 25 34.2 Z" fill="#7d9ab0"/>
+  <!-- Cute rounded dark eye -->
+  <rect x="25" y="19" width="3.8" height="5.6" rx="1.9" fill="#131f24"/>
+</svg>
